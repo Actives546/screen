@@ -241,6 +241,7 @@ import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import { testApi } from '@/api/test'
+import { provinceData, cityPoints, simplifiedChinaGeoJSON } from '@/api/map'
 
 const currentTime = ref('')
 const loading = ref(false)
@@ -256,92 +257,6 @@ let leftChart = null
 let rightChart = null
 let timer = null
 
-const chinaGeoJSON = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      properties: { name: '北京', value: 1200 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[115.5, 39.5], [116.5, 39.5], [116.5, 40.5], [115.5, 40.5], [115.5, 39.5]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '上海', value: 1500 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[121.0, 30.7], [121.8, 30.7], [121.8, 31.5], [121.0, 31.5], [121.0, 30.7]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '广东', value: 2300 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[112.0, 22.0], [114.5, 22.0], [114.5, 23.8], [112.0, 23.8], [112.0, 22.0]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '江苏', value: 1800 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[118.5, 31.0], [120.5, 31.0], [120.5, 32.8], [118.5, 32.8], [118.5, 31.0]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '浙江', value: 1400 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[119.5, 29.0], [121.5, 29.0], [121.5, 30.5], [119.5, 30.5], [119.5, 29.0]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '四川', value: 950 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[103.5, 30.0], [105.5, 30.0], [105.5, 31.5], [103.5, 31.5], [103.5, 30.0]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '湖北', value: 880 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[113.0, 30.0], [115.0, 30.0], [115.0, 31.2], [113.0, 31.2], [113.0, 30.0]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '湖南', value: 760 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[112.0, 27.5], [113.5, 27.5], [113.5, 28.8], [112.0, 28.8], [112.0, 27.5]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '河南', value: 920 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[113.0, 33.5], [114.8, 33.5], [114.8, 34.8], [113.0, 34.8], [113.0, 33.5]]]
-      }
-    },
-    {
-      type: 'Feature',
-      properties: { name: '山东', value: 1100 },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[117.0, 36.0], [118.5, 36.0], [118.5, 37.2], [117.0, 37.2], [117.0, 36.0]]]
-      }
-    }
-  ]
-}
-
 const updateTime = () => {
   const now = new Date()
   const year = now.getFullYear()
@@ -356,9 +271,14 @@ const updateTime = () => {
 const initMapChart = () => {
   if (!mapRef.value) return
 
-  echarts.registerMap('china', chinaGeoJSON)
+  echarts.registerMap('china', simplifiedChinaGeoJSON)
   
   mapChart = echarts.init(mapRef.value)
+
+  const mapData = provinceData.map(item => ({
+    name: item.name,
+    value: item.value
+  }))
 
   const mapOption = {
     backgroundColor: 'transparent',
@@ -375,7 +295,7 @@ const initMapChart = () => {
       }
     },
     visualMap: {
-      min: 500,
+      min: 100,
       max: 2500,
       left: '5%',
       bottom: '5%',
@@ -402,7 +322,7 @@ const initMapChart = () => {
         label: {
           show: true,
           color: '#fff',
-          fontSize: 10
+          fontSize: 9
         },
         itemStyle: {
           areaColor: 'rgba(0, 100, 180, 0.5)',
@@ -420,50 +340,7 @@ const initMapChart = () => {
             fontWeight: 'bold'
           }
         },
-        data: [
-          { name: '北京', value: 1200 },
-          { name: '上海', value: 1500 },
-          { name: '广东', value: 2300 },
-          { name: '江苏', value: 1800 },
-          { name: '浙江', value: 1400 },
-          { name: '四川', value: 950 },
-          { name: '湖北', value: 880 },
-          { name: '湖南', value: 760 },
-          { name: '河南', value: 920 },
-          { name: '山东', value: 1100 }
-        ]
-      },
-      {
-        name: '重点城市',
-        type: 'effectScatter',
-        coordinateSystem: 'geo',
-        zlevel: 2,
-        rippleEffect: {
-          brushType: 'stroke',
-          scale: 4,
-          period: 3
-        },
-        label: {
-          show: true,
-          position: 'right',
-          formatter: '{b}',
-          color: '#00ffff',
-          fontSize: 11
-        },
-        itemStyle: {
-          color: '#00ffff',
-          shadowBlur: 10,
-          shadowColor: '#00ffff'
-        },
-        data: [
-          { name: '北京', value: [116.0, 40.0, 1200] },
-          { name: '上海', value: [121.4, 31.2, 1500] },
-          { name: '广州', value: [113.2, 23.1, 1300] },
-          { name: '深圳', value: [114.1, 22.6, 1000] },
-          { name: '杭州', value: [120.1, 30.2, 900] },
-          { name: '成都', value: [104.1, 30.7, 800] },
-          { name: '武汉', value: [114.3, 30.6, 750] }
-        ]
+        data: mapData
       }
     ]
   }
