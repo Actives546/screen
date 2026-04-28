@@ -1,0 +1,125 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS screen_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE screen_db;
+
+-- 创建人员信息表
+CREATE TABLE IF NOT EXISTS employee_info (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    record_time DATE NOT NULL COMMENT '记录时间',
+    company VARCHAR(100) NOT NULL COMMENT '公司名称',
+    quantity INT NOT NULL DEFAULT 0 COMMENT '人员数量',
+    sync_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '同步时间',
+    is_deleted TINYINT DEFAULT 0 COMMENT '是否删除(0:未删除, 1:已删除)',
+    INDEX idx_record_time (record_time),
+    INDEX idx_company (company),
+    INDEX idx_is_deleted (is_deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='人员信息表';
+
+-- 插入测试数据（近30天的数据，用于日、周、月统计）
+INSERT INTO employee_info (record_time, company, quantity, sync_time, is_deleted) VALUES
+-- 今天的数据
+(CURDATE(), '阿里巴巴集团', 2500, NOW(), 0),
+(CURDATE(), '腾讯科技', 2200, NOW(), 0),
+(CURDATE(), '字节跳动', 1800, NOW(), 0),
+(CURDATE(), '华为技术', 3200, NOW(), 0),
+(CURDATE(), '百度在线', 1500, NOW(), 0),
+
+-- 昨天的数据
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '阿里巴巴集团', 2480, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '腾讯科技', 2150, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '字节跳动', 1780, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '华为技术', 3150, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '百度在线', 1480, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '京东集团', 1900, NOW(), 0),
+
+-- 2天前
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '阿里巴巴集团', 2520, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '腾讯科技', 2230, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '华为技术', 3080, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '京东集团', 1850, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '美团点评', 1600, NOW(), 0),
+
+-- 3天前
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '阿里巴巴集团', 2450, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '腾讯科技', 2180, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '字节跳动', 1820, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '华为技术', 3220, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '百度在线', 1520, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '京东集团', 1920, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '美团点评', 1580, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '拼多多', 1200, NOW(), 0),
+
+-- 4天前
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '阿里巴巴集团', 2490, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '腾讯科技', 2210, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '字节跳动', 1790, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '华为技术', 3180, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '百度在线', 1490, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), '京东集团', 1880, NOW(), 0),
+
+-- 5天前
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '阿里巴巴集团', 2510, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '腾讯科技', 2190, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '华为技术', 3150, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '美团点评', 1620, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '拼多多', 1180, NOW(), 0),
+
+-- 6天前
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '阿里巴巴集团', 2470, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '腾讯科技', 2160, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '字节跳动', 1810, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '华为技术', 3200, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '百度在线', 1510, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '京东集团', 1890, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), '美团点评', 1590, NOW(), 0),
+
+-- 1周前
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '阿里巴巴集团', 2480, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '腾讯科技', 2170, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '字节跳动', 1770, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '华为技术', 3160, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '百度在线', 1480, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '拼多多', 1150, NOW(), 0),
+
+-- 2周前的数据
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '阿里巴巴集团', 2420, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '腾讯科技', 2120, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '字节跳动', 1750, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '华为技术', 3100, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '百度在线', 1450, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '京东集团', 1850, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '美团点评', 1550, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '拼多多', 1120, NOW(), 0),
+
+-- 3周前
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), '阿里巴巴集团', 2380, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), '腾讯科技', 2080, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), '华为技术', 3050, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), '京东集团', 1820, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), '美团点评', 1520, NOW(), 0),
+
+-- 1个月前
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '阿里巴巴集团', 2350, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '腾讯科技', 2050, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '字节跳动', 1700, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '华为技术', 3000, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '百度在线', 1400, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '京东集团', 1800, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '美团点评', 1500, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), '拼多多', 1100, NOW(), 0),
+
+-- 2个月前的数据
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '阿里巴巴集团', 2280, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '腾讯科技', 1980, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '字节跳动', 1650, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '华为技术', 2950, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '百度在线', 1350, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '京东集团', 1750, NOW(), 0),
+
+-- 3个月前
+(DATE_SUB(CURDATE(), INTERVAL 90 DAY), '阿里巴巴集团', 2200, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 90 DAY), '腾讯科技', 1900, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 90 DAY), '华为技术', 2850, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 90 DAY), '美团点评', 1450, NOW(), 0),
+(DATE_SUB(CURDATE(), INTERVAL 90 DAY), '拼多多', 1050, NOW(), 0);

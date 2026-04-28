@@ -50,7 +50,7 @@
                   <el-icon><User /></el-icon>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">12,847</div>
+                  <div class="stat-value">{{ overviewData.totalEmployees || 0 }}</div>
                   <div class="stat-label">职工总数</div>
                 </div>
               </div>
@@ -59,8 +59,8 @@
                   <el-icon><OfficeBuilding /></el-icon>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">36</div>
-                  <div class="stat-label">部门数量</div>
+                  <div class="stat-value">{{ overviewData.totalCompanies || 0 }}</div>
+                  <div class="stat-label">公司数量</div>
                 </div>
               </div>
               <div class="stat-card">
@@ -68,8 +68,8 @@
                   <el-icon><Connection /></el-icon>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">8,234</div>
-                  <div class="stat-label">在线人数</div>
+                  <div class="stat-value">{{ overviewData.todayEmployees || 0 }}</div>
+                  <div class="stat-label">今日人数</div>
                 </div>
               </div>
               <div class="stat-card">
@@ -77,8 +77,8 @@
                   <el-icon><DataLine /></el-icon>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">98.6%</div>
-                  <div class="stat-label">出勤率</div>
+                  <div class="stat-value">{{ overviewData.growthRate || '0%' }}</div>
+                  <div class="stat-label">环比增长</div>
                 </div>
               </div>
             </div>
@@ -88,7 +88,7 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-icon"><el-icon><PieChart /></el-icon></div>
-            <span class="panel-title">部门分布</span>
+            <span class="panel-title">公司分布</span>
             <div class="panel-deco"></div>
           </div>
           <div class="panel-body">
@@ -122,53 +122,18 @@
               </div>
             </div>
           </div>
-          
-          <div class="map-legend" v-if="responseData">
-            <div class="legend-item">
-              <span class="legend-dot success"></span>
-              <span class="legend-label">后端连接状态: 正常</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-dot info"></span>
-              <span class="legend-label">响应时间: {{ responseData.timestamp }}</span>
-            </div>
-          </div>
         </div>
 
         <div class="center-bottom">
-          <div class="quick-info">
-            <div class="info-card">
-              <div class="info-card-value">今日签到</div>
-              <div class="info-card-number">9,847</div>
-              <div class="info-card-trend up">
-                <el-icon><ArrowUp /></el-icon>
-                <span>2.3%</span>
-              </div>
-            </div>
-            <div class="info-card">
-              <div class="info-card-value">请假人数</div>
-              <div class="info-card-number">128</div>
-              <div class="info-card-trend down">
-                <el-icon><ArrowDown /></el-icon>
-                <span>5.1%</span>
-              </div>
-            </div>
-            <div class="info-card">
-              <div class="info-card-value">出差人数</div>
-              <div class="info-card-number">356</div>
-              <div class="info-card-trend up">
-                <el-icon><ArrowUp /></el-icon>
-                <span>1.8%</span>
-              </div>
-            </div>
-            <div class="info-card">
-              <div class="info-card-value">加班人数</div>
-              <div class="info-card-number">2,145</div>
-              <div class="info-card-trend up">
-                <el-icon><ArrowUp /></el-icon>
-                <span>8.6%</span>
-              </div>
-            </div>
+          <div class="stats-tabs">
+            <el-radio-group v-model="statsType" size="small" @change="handleStatsTypeChange">
+              <el-radio-button label="daily">日统计</el-radio-button>
+              <el-radio-button label="weekly">周统计</el-radio-button>
+              <el-radio-button label="monthly">月统计</el-radio-button>
+            </el-radio-group>
+          </div>
+          <div class="stats-chart-container">
+            <div class="stats-chart" ref="statsChartRef"></div>
           </div>
         </div>
       </div>
@@ -177,46 +142,45 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-icon"><el-icon><Rank /></el-icon></div>
-            <span class="panel-title">实时动态</span>
+            <span class="panel-title">人员信息</span>
             <div class="panel-deco"></div>
           </div>
-          <div class="panel-body">
-            <div class="activity-list">
-              <div class="activity-item">
-                <div class="activity-avatar"><el-icon><User /></el-icon></div>
-                <div class="activity-content">
-                  <div class="activity-title">张三 完成了月度报告</div>
-                  <div class="activity-time">2分钟前</div>
-                </div>
-              </div>
-              <div class="activity-item">
-                <div class="activity-avatar success"><el-icon><Check /></el-icon></div>
-                <div class="activity-content">
-                  <div class="activity-title">技术部 新入职 3 名员工</div>
-                  <div class="activity-time">15分钟前</div>
-                </div>
-              </div>
-              <div class="activity-item">
-                <div class="activity-avatar warning"><el-icon><Warning /></el-icon></div>
-                <div class="activity-content">
-                  <div class="activity-title">市场部 有 2 条待审批事项</div>
-                  <div class="activity-time">30分钟前</div>
-                </div>
-              </div>
-              <div class="activity-item">
-                <div class="activity-avatar"><el-icon><User /></el-icon></div>
-                <div class="activity-content">
-                  <div class="activity-title">李四 申请了年假审批</div>
-                  <div class="activity-time">1小时前</div>
-                </div>
-              </div>
-              <div class="activity-item">
-                <div class="activity-avatar success"><el-icon><Trophy /></el-icon></div>
-                <div class="activity-content">
-                  <div class="activity-title">销售部 本月目标达成率 120%</div>
-                  <div class="activity-time">2小时前</div>
-                </div>
-              </div>
+          <div class="panel-body table-panel">
+            <el-table 
+              :data="employeeList" 
+              style="width: 100%" 
+              size="small"
+              :header-cell-style="{ background: 'rgba(0, 100, 180, 0.2)', color: '#00d4ff' }"
+              :cell-style="{ color: 'rgba(255, 255, 255, 0.8)' }"
+              v-loading="tableLoading"
+            >
+              <el-table-column prop="recordTime" label="时间" width="110" :formatter="formatDate" />
+              <el-table-column prop="company" label="公司" min-width="100" show-overflow-tooltip />
+              <el-table-column prop="quantity" label="数量" width="70">
+                <template #default="{ row }">
+                  <span class="quantity-value">{{ row.quantity }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="syncTime" label="同步时间" width="150" :formatter="formatDateTime" />
+              <el-table-column prop="isDeleted" label="状态" width="60">
+                <template #default="{ row }">
+                  <el-tag :type="row.isDeleted === 1 ? 'danger' : 'success'" size="mini">
+                    {{ row.isDeleted === 1 ? '已删' : '正常' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-model:current-page="currentPage"
+                v-model:page-size="pageSize"
+                :page-sizes="[5, 10, 20]"
+                :total="total"
+                layout="prev, pager, next"
+                small
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+              />
             </div>
           </div>
         </div>
@@ -237,11 +201,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import { testApi } from '@/api/test'
-import { provinceData, cityPoints, simplifiedChinaGeoJSON } from '@/api/map'
+import { provinceData, simplifiedChinaGeoJSON } from '@/api/map'
+import { 
+  getEmployeePage, 
+  getDailyStats, 
+  getWeeklyStats, 
+  getMonthlyStats,
+  getEmployeeList
+} from '@/api/employee'
 
 const currentTime = ref('')
 const loading = ref(false)
@@ -251,11 +222,40 @@ const connectionStatus = ref(false)
 const mapRef = ref(null)
 const leftChartRef = ref(null)
 const rightChartRef = ref(null)
+const statsChartRef = ref(null)
 
 let mapChart = null
 let leftChart = null
 let rightChart = null
+let statsChart = null
 let timer = null
+
+const employeeList = ref([])
+const tableLoading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(5)
+const total = ref(0)
+
+const statsType = ref('daily')
+const dailyStatsData = ref([])
+const weeklyStatsData = ref([])
+const monthlyStatsData = ref([])
+
+const overviewData = ref({
+  totalEmployees: 0,
+  totalCompanies: 0,
+  todayEmployees: 0,
+  growthRate: '0%'
+})
+
+const companyData = computed(() => {
+  const companyMap = new Map()
+  employeeList.value.forEach(item => {
+    const current = companyMap.get(item.company) || 0
+    companyMap.set(item.company, current + item.quantity)
+  })
+  return Array.from(companyMap.entries()).map(([name, value]) => ({ name, value }))
+})
 
 const updateTime = () => {
   const now = new Date()
@@ -266,6 +266,18 @@ const updateTime = () => {
   const minute = String(now.getMinutes()).padStart(2, '0')
   const second = String(now.getSeconds()).padStart(2, '0')
   currentTime.value = `${year}-${month}-${day} ${hour}:${minute}:${second}`
+}
+
+const formatDate = (row) => {
+  if (!row.recordTime) return ''
+  const date = new Date(row.recordTime)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+const formatDateTime = (row) => {
+  if (!row.syncTime) return ''
+  const date = new Date(row.syncTime)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
 
 const initMapChart = () => {
@@ -353,6 +365,8 @@ const initLeftChart = () => {
   
   leftChart = echarts.init(leftChartRef.value)
 
+  const colors = ['#00d4ff', '#0099ff', '#00cc99', '#ffcc00', '#ff6666', '#9966ff']
+  
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
@@ -360,25 +374,26 @@ const initLeftChart = () => {
       backgroundColor: 'rgba(0, 20, 60, 0.9)',
       borderColor: 'rgba(0, 212, 255, 0.5)',
       borderWidth: 1,
-      textStyle: { color: '#fff' }
+      textStyle: { color: '#fff' },
+      formatter: '{b}: {c}人 ({d}%)'
     },
     legend: {
       orient: 'vertical',
-      right: '5%',
+      right: '2%',
       top: 'center',
       textStyle: {
         color: 'rgba(255, 255, 255, 0.7)',
-        fontSize: 11
+        fontSize: 10
       },
-      itemWidth: 10,
-      itemHeight: 10
+      itemWidth: 8,
+      itemHeight: 8
     },
     series: [
       {
-        name: '部门分布',
+        name: '公司分布',
         type: 'pie',
-        radius: ['35%', '65%'],
-        center: ['35%', '50%'],
+        radius: ['35%', '60%'],
+        center: ['32%', '50%'],
         avoidLabelOverlap: false,
         itemStyle: {
           borderRadius: 4,
@@ -396,12 +411,15 @@ const initLeftChart = () => {
             color: '#fff'
           }
         },
-        data: [
-          { value: 3500, name: '技术部', itemStyle: { color: '#00d4ff' } },
-          { value: 2800, name: '市场部', itemStyle: { color: '#0099ff' } },
-          { value: 2200, name: '销售部', itemStyle: { color: '#00cc99' } },
-          { value: 1800, name: '行政部', itemStyle: { color: '#ffcc00' } },
-          { value: 1500, name: '财务部', itemStyle: { color: '#ff6666' } },
+        data: companyData.value.length > 0 ? companyData.value.map((item, index) => ({
+          ...item,
+          itemStyle: { color: colors[index % colors.length] }
+        })) : [
+          { value: 3500, name: '阿里巴巴', itemStyle: { color: '#00d4ff' } },
+          { value: 2800, name: '腾讯科技', itemStyle: { color: '#0099ff' } },
+          { value: 2200, name: '字节跳动', itemStyle: { color: '#00cc99' } },
+          { value: 1800, name: '华为技术', itemStyle: { color: '#ffcc00' } },
+          { value: 1500, name: '百度在线', itemStyle: { color: '#ff6666' } },
           { value: 1047, name: '其他', itemStyle: { color: '#9966ff' } }
         ]
       }
@@ -463,7 +481,7 @@ const initRightChart = () => {
     },
     series: [
       {
-        name: '打卡人数',
+        name: '职工人数',
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -482,27 +500,6 @@ const initRightChart = () => {
           color: '#00d4ff'
         },
         data: [8200, 9100, 8600, 9400, 8900, 6200, 5100]
-      },
-      {
-        name: '请假人数',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: {
-          color: 'rgba(255, 102, 102, 1)',
-          width: 2
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(255, 102, 102, 0.2)' },
-            { offset: 1, color: 'rgba(255, 102, 102, 0.05)' }
-          ])
-        },
-        itemStyle: {
-          color: '#ff6666'
-        },
-        data: [120, 95, 130, 85, 110, 260, 320]
       }
     ]
   }
@@ -510,10 +507,132 @@ const initRightChart = () => {
   rightChart.setOption(option)
 }
 
+const initStatsChart = () => {
+  if (!statsChartRef.value) return
+  
+  statsChart = echarts.init(statsChartRef.value)
+  updateStatsChart()
+}
+
+const updateStatsChart = () => {
+  if (!statsChart) return
+
+  let chartData = []
+  let xAxisData = []
+  let title = ''
+
+  switch (statsType.value) {
+    case 'daily':
+      chartData = dailyStatsData.value.map(item => item.total_quantity || 0)
+      xAxisData = dailyStatsData.value.map(item => {
+        const date = new Date(item.stat_date)
+        return `${date.getMonth() + 1}/${date.getDate()}`
+      }).reverse()
+      chartData = chartData.reverse()
+      title = '日人员数量统计'
+      break
+    case 'weekly':
+      chartData = weeklyStatsData.value.map(item => item.total_quantity || 0)
+      xAxisData = weeklyStatsData.value.map((item, index) => `第${weeklyStatsData.value.length - index}周`).reverse()
+      chartData = chartData.reverse()
+      title = '周人员数量统计'
+      break
+    case 'monthly':
+      chartData = monthlyStatsData.value.map(item => item.total_quantity || 0)
+      xAxisData = monthlyStatsData.value.map(item => item.stat_month).reverse()
+      chartData = chartData.reverse()
+      title = '月人员数量统计'
+      break
+  }
+
+  if (chartData.length === 0) {
+    chartData = [12000, 15000, 13500, 18000, 16500, 20000, 19000]
+    xAxisData = ['1月', '2月', '3月', '4月', '5月', '6月', '7月']
+  }
+
+  const option = {
+    backgroundColor: 'transparent',
+    title: {
+      text: title,
+      textStyle: {
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: 12
+      },
+      left: 'center',
+      top: 5
+    },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(0, 20, 60, 0.9)',
+      borderColor: 'rgba(0, 212, 255, 0.5)',
+      borderWidth: 1,
+      textStyle: { color: '#fff' },
+      formatter: '{b}<br/>人员数量: {c}人'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%',
+      top: '25%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: xAxisData,
+      axisLine: {
+        lineStyle: { color: 'rgba(0, 212, 255, 0.3)' }
+      },
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 10,
+        interval: 0
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: {
+        lineStyle: { color: 'rgba(0, 212, 255, 0.1)' }
+      },
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 10
+      }
+    },
+    series: [
+      {
+        name: '人员数量',
+        type: 'bar',
+        barWidth: '50%',
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(0, 212, 255, 0.9)' },
+            { offset: 1, color: 'rgba(0, 100, 180, 0.5)' }
+          ]),
+          borderRadius: [4, 4, 0, 0]
+        },
+        emphasis: {
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(0, 255, 255, 1)' },
+              { offset: 1, color: 'rgba(0, 150, 220, 0.7)' }
+            ])
+          }
+        },
+        data: chartData
+      }
+    ]
+  }
+
+  statsChart.setOption(option, true)
+}
+
 const handleResize = () => {
   mapChart && mapChart.resize()
   leftChart && leftChart.resize()
   rightChart && rightChart.resize()
+  statsChart && statsChart.resize()
 }
 
 const handleTestConnection = async () => {
@@ -532,6 +651,85 @@ const handleTestConnection = async () => {
   }
 }
 
+const fetchEmployeeList = async () => {
+  tableLoading.value = true
+  try {
+    const res = await getEmployeePage(currentPage.value, pageSize.value)
+    employeeList.value = res.data.list || []
+    total.value = res.data.total || 0
+    
+    const companies = new Set()
+    let totalQty = 0
+    employeeList.value.forEach(item => {
+      companies.add(item.company)
+      totalQty += item.quantity || 0
+    })
+    
+    overviewData.value.totalEmployees = totalQty
+    overviewData.value.totalCompanies = companies.size
+  } catch (error) {
+    console.error('获取人员信息失败:', error)
+  } finally {
+    tableLoading.value = false
+  }
+}
+
+const fetchDailyStats = async () => {
+  try {
+    const res = await getDailyStats()
+    dailyStatsData.value = res.data || []
+    if (dailyStatsData.value.length > 0) {
+      overviewData.value.todayEmployees = dailyStatsData.value[0].total_quantity || 0
+      if (dailyStatsData.value.length > 1) {
+        const today = dailyStatsData.value[0].total_quantity || 0
+        const yesterday = dailyStatsData.value[1].total_quantity || 0
+        const rate = yesterday > 0 ? ((today - yesterday) / yesterday * 100).toFixed(1) : '0'
+        overviewData.value.growthRate = `${rate > 0 ? '+' : ''}${rate}%`
+      }
+    }
+  } catch (error) {
+    console.error('获取日统计数据失败:', error)
+  }
+}
+
+const fetchWeeklyStats = async () => {
+  try {
+    const res = await getWeeklyStats()
+    weeklyStatsData.value = res.data || []
+  } catch (error) {
+    console.error('获取周统计数据失败:', error)
+  }
+}
+
+const fetchMonthlyStats = async () => {
+  try {
+    const res = await getMonthlyStats()
+    monthlyStatsData.value = res.data || []
+  } catch (error) {
+    console.error('获取月统计数据失败:', error)
+  }
+}
+
+const handleStatsTypeChange = () => {
+  updateStatsChart()
+}
+
+const handleSizeChange = (val) => {
+  pageSize.value = val
+  fetchEmployeeList()
+}
+
+const handleCurrentChange = (val) => {
+  currentPage.value = val
+  fetchEmployeeList()
+}
+
+watch(companyData, () => {
+  if (leftChart) {
+    initLeftChart()
+  }
+}, { deep: true })
+
 onMounted(async () => {
   updateTime()
   timer = setInterval(updateTime, 1000)
@@ -540,6 +738,14 @@ onMounted(async () => {
   initMapChart()
   initLeftChart()
   initRightChart()
+  initStatsChart()
+
+  await fetchEmployeeList()
+  await fetchDailyStats()
+  await fetchWeeklyStats()
+  await fetchMonthlyStats()
+  
+  updateStatsChart()
 
   window.addEventListener('resize', handleResize)
 })
@@ -552,6 +758,7 @@ onUnmounted(() => {
   mapChart && mapChart.dispose()
   leftChart && leftChart.dispose()
   rightChart && rightChart.dispose()
+  statsChart && statsChart.dispose()
   window.removeEventListener('resize', handleResize)
 })
 </script>
@@ -894,6 +1101,7 @@ onUnmounted(() => {
     height: calc(100% - 45px);
     padding: 15px;
     box-sizing: border-box;
+    overflow: hidden;
   }
 }
 
@@ -978,74 +1186,64 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.activity-list {
+.table-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  height: 100%;
-  overflow: hidden;
+  padding: 10px;
 
-  .activity-item {
+  :deep(.el-table) {
+    background: transparent;
+    border: none;
+
+    &::before {
+      display: none;
+    }
+
+    th.el-table__cell {
+      background: transparent !important;
+    }
+
+    td.el-table__cell {
+      border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    }
+
+    .el-table__row:hover > td {
+      background: rgba(0, 100, 180, 0.1) !important;
+    }
+  }
+
+  .pagination-wrapper {
     display: flex;
-    align-items: center;
-    padding: 10px;
-    background: rgba(0, 50, 100, 0.2);
-    border-radius: 4px;
-    border-left: 3px solid rgba(0, 212, 255, 0.5);
-    transition: all 0.3s;
+    justify-content: center;
+    padding-top: 10px;
 
-    &:hover {
-      background: rgba(0, 80, 150, 0.25);
-      border-left-color: #00d4ff;
-    }
+    :deep(.el-pagination) {
+      .btn-prev,
+      .btn-next,
+      .el-pager li {
+        background: rgba(0, 100, 180, 0.2);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        color: rgba(255, 255, 255, 0.7);
 
-    .activity-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(0, 100, 180, 0.3));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 12px;
-
-      :deep(.el-icon) {
-        color: #00d4ff;
-        font-size: 16px;
-      }
-
-      &.success {
-        background: linear-gradient(135deg, rgba(0, 204, 153, 0.3), rgba(0, 153, 102, 0.3));
-
-        :deep(.el-icon) {
-          color: #00cc99;
+        &:hover,
+        &.active {
+          background: rgba(0, 212, 255, 0.3);
+          color: #00d4ff;
         }
       }
 
-      &.warning {
-        background: linear-gradient(135deg, rgba(255, 204, 0, 0.3), rgba(255, 153, 0, 0.3));
-
-        :deep(.el-icon) {
-          color: #ffcc00;
-        }
-      }
-    }
-
-    .activity-content {
-      flex: 1;
-
-      .activity-title {
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.9);
-      }
-
-      .activity-time {
-        font-size: 11px;
-        color: rgba(255, 255, 255, 0.4);
-        margin-top: 3px;
+      .btn-prev:disabled,
+      .btn-next:disabled {
+        background: rgba(0, 50, 100, 0.1);
+        color: rgba(255, 255, 255, 0.3);
       }
     }
   }
+}
+
+.quantity-value {
+  color: #00d4ff;
+  font-weight: 600;
 }
 
 .center-wrapper {
@@ -1151,113 +1349,72 @@ onUnmounted(() => {
       }
     }
   }
-
-  .map-legend {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px 16px;
-    background: rgba(0, 20, 60, 0.85);
-    border: 1px solid rgba(0, 212, 255, 0.3);
-    border-radius: 4px;
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
-    }
-
-    .legend-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-
-      &.success {
-        background: #00cc99;
-        box-shadow: 0 0 8px rgba(0, 204, 153, 0.8);
-      }
-
-      &.info {
-        background: #00d4ff;
-        box-shadow: 0 0 8px rgba(0, 212, 255, 0.8);
-      }
-    }
-  }
 }
 
 .center-bottom {
-  height: 90px;
+  height: 140px;
+  background: linear-gradient(135deg, 
+    rgba(0, 100, 180, 0.08) 0%, 
+    rgba(0, 50, 100, 0.05) 100%);
+  border: 1px solid rgba(0, 212, 255, 0.15);
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 15px;
 
-  .quick-info {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+  }
+
+  .stats-tabs {
     display: flex;
-    gap: 15px;
-    height: 100%;
+    justify-content: flex-start;
+    margin-bottom: 10px;
 
-    .info-card {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, 
-        rgba(0, 212, 255, 0.08) 0%, 
-        rgba(0, 100, 180, 0.05) 100%);
-      border: 1px solid rgba(0, 212, 255, 0.15);
-      border-radius: 4px;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.3s;
-
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #00d4ff, transparent);
-      }
-
-      &:hover {
-        border-color: rgba(0, 212, 255, 0.4);
-        background: linear-gradient(135deg, 
-          rgba(0, 212, 255, 0.12) 0%, 
-          rgba(0, 100, 180, 0.08) 100%);
-      }
-
-      .info-card-value {
+    :deep(.el-radio-group) {
+      .el-radio-button__inner {
+        background: rgba(0, 100, 180, 0.2);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        color: rgba(255, 255, 255, 0.7);
         font-size: 12px;
-        color: rgba(255, 255, 255, 0.5);
-        letter-spacing: 2px;
+        padding: 6px 16px;
+
+        &:hover {
+          color: #00d4ff;
+        }
       }
 
-      .info-card-number {
-        font-size: 24px;
-        font-weight: 700;
+      .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.5), rgba(0, 100, 180, 0.5));
+        border-color: #00d4ff;
         color: #fff;
-        text-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
-        margin: 4px 0;
+        box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
       }
 
-      .info-card-trend {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px;
-
-        &.up {
-          color: #00cc99;
-        }
-
-        &.down {
-          color: #ff6666;
-        }
+      .el-radio-button:first-child .el-radio-button__inner {
+        border-radius: 4px 0 0 4px;
       }
+
+      .el-radio-button:last-child .el-radio-button__inner {
+        border-radius: 0 4px 4px 0;
+      }
+    }
+  }
+
+  .stats-chart-container {
+    flex: 1;
+    min-height: 0;
+
+    .stats-chart {
+      width: 100%;
+      height: 100%;
     }
   }
 }
